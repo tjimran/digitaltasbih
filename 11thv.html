@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Digital Tasbih</title>
+
+  <style>
+    :root {
+      --bg1: #08271b;
+      --bg2: #010b06;
+      --card: rgba(255, 255, 255, 0.06);
+      --border: rgba(0, 255, 200, 0.22);
+      --accent: #00ffcc;
+      --text: white;
+      --muted: rgba(255,255,255,0.7);
+      --btn-bg: rgba(255, 255, 255, 0.14);
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: "Segoe UI", sans-serif;
+      background: radial-gradient(circle at top, var(--bg1), var(--bg2));
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      user-select: none;
+      -webkit-user-select: none;
+      touch-action: manipulation;
+      overflow: hidden;
+      color: var(--text);
+    }
+
+    body::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: url("https://www.transparenttextures.com/patterns/islamic.png");
+      opacity: 0.14;
+      z-index: 0;
+    }
+
+    .tasbih-container {
+      position: relative;
+      width: 90%;
+      max-width: 520px;
+      margin: 20px;
+      padding: 25px;
+      background: var(--card);
+      border-radius: 30px;
+      text-align: center;
+      border: 1px solid var(--border);
+      box-shadow: 0 12px 35px rgba(0, 0, 0, 0.7);
+      backdrop-filter: blur(14px);
+      z-index: 2;
+    }
+
+    h1 {
+      margin: 10px 0 5px 0;
+      font-size: 22px;
+      color: var(--accent);
+      letter-spacing: 1px;
+    }
+
+    .subtitle {
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    select {
+      width: 100%;
+      padding: 12px;
+      border-radius: 16px;
+      border: 1px solid var(--border);
+      background: rgba(0,0,0,0.35);
+      color: var(--accent);
+      font-weight: bold;
+      font-size: 15px;
+      outline: none;
+      text-align: center;
+      margin-top: 10px;
+    }
+
+    .dhikr-arabic {
+      margin-top: 15px;
+      font-size: 26px;
+      font-weight: bold;
+      text-shadow: 0 0 12px rgba(0,255,204,0.4);
+    }
+
+    .dhikr-english {
+      margin-top: 6px;
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: bold;
+    }
+
+    .counter-display {
+      font-size: 80px;
+      font-weight: bold;
+      color: var(--accent);
+      margin: 10px 0;
+      text-shadow: 0 0 18px rgba(0,255,204,0.5);
+    }
+
+    .mode-info {
+      font-size: 14px;
+      font-weight: bold;
+      color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    .touch-area {
+      height: 170px;
+      border-radius: 25px;
+      background: rgba(0, 255, 204, 0.12);
+      border: 2px solid rgba(0,255,204,0.2);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-size: 18px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.15s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .touch-area:active {
+      transform: scale(0.97);
+      background: rgba(0,255,204,0.22);
+    }
+
+    .rope-track {
+      width: 100%;
+      height: 18px;
+      margin: 18px 0 14px 0;
+      border-radius: 20px;
+      border: 1px solid rgba(0,255,204,0.25);
+      background: rgba(255,255,255,0.06);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .rope-track::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: repeating-linear-gradient(
+        45deg,
+        rgba(0,255,204,0.25),
+        rgba(0,255,204,0.25) 6px,
+        rgba(255,255,255,0.08) 6px,
+        rgba(255,255,255,0.08) 12px
+      );
+      opacity: 0.3;
+    }
+
+    .rope-glow {
+      position: absolute;
+      top: 0;
+      left: -40%;
+      width: 40%;
+      height: 100%;
+      background: rgba(0, 255, 204, 0.35);
+      filter: blur(14px);
+      animation: ropeGlow 3s infinite linear;
+    }
+
+    @keyframes ropeGlow {
+      0% { left: -40%; }
+      100% { left: 120%; }
+    }
+
+    .beads-strip {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .bead {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      background: radial-gradient(circle at top, var(--accent), rgba(0,255,204,0.1));
+      box-shadow: inset 0 0 6px rgba(255,255,255,0.4), 0 0 10px rgba(0,255,204,0.5);
+      transition: 0.2s;
+    }
+
+    .bead.active {
+      transform: scale(1.7) translateY(-4px);
+      box-shadow: inset 0 0 10px rgba(255,255,255,0.6), 0 0 20px rgba(0,255,204,1);
+    }
+
+    .beads-strip.shake {
+      animation: shake 0.12s ease-in-out;
+    }
+
+    @keyframes shake {
+      0% { transform: translateX(0px); }
+      50% { transform: translateX(4px); }
+      100% { transform: translateX(0px); }
+    }
+
+    /* BUTTON GRID */
+    .buttons {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 14px;
+    }
+
+    button {
+      padding: 12px;
+      border-radius: 16px;
+      border: 1px solid rgba(0,255,204,0.2);
+      background: rgba(255,255,255,0.14);
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+      transition: 0.2s;
+      font-size: 14px;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    .reset-btn {
+      background: #ff4d4d;
+      border: none;
+    }
+
+    .mode-btn {
+      background: var(--accent);
+      color: black;
+      border: none;
+    }
+
+    .call-btn {
+      background: #25D366;
+      color: black;
+      border: none;
+    }
+
+    .footer {
+      margin-top: 14px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* POPUP MODAL */
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.75);
+      z-index: 99;
+      justify-content: center;
+      align-items: center;
+      padding: 20px;
+    }
+
+    .modal-content {
+      width: 100%;
+      max-width: 420px;
+      background: rgba(20, 20, 20, 0.95);
+      padding: 20px;
+      border-radius: 20px;
+      border: 1px solid rgba(0,255,204,0.25);
+      box-shadow: 0 10px 30px rgba(0,0,0,0.8);
+      text-align: left;
+    }
+
+    .modal-content h2 {
+      margin-top: 0;
+      color: var(--accent);
+      font-size: 18px;
+    }
+
+    .modal-content a {
+      color: var(--accent);
+      font-weight: bold;
+      text-decoration: none;
+    }
+
+    .modal-content a:hover {
+      text-decoration: underline;
+    }
+
+    .close-btn {
+      margin-top: 15px;
+      width: 100%;
+      padding: 10px;
+      border-radius: 15px;
+      border: none;
+      background: var(--accent);
+      color: black;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .checkbox-row {
+      margin-top: 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .checkbox-row input {
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+    }
+  </style>
+</head>
+
+<body>
+
+  <div class="tasbih-container">
+
+    <h1>🕌 Digital Tasbih</h1>
+    <div class="subtitle">Relax & Count Your Dhikr</div>
+
+    <!-- Dhikr Selector -->
+    <select id="dhikrSelect">
+      <option value="SubhanAllah">SubhanAllah</option>
+      <option value="Alhamdulillah">Alhamdulillah</option>
+      <option value="AllahuAkbar">AllahuAkbar</option>
+    </select>
+
+    <div class="dhikr-arabic" id="dhikrArabic">سُبْحَانَ ٱللَّٰه</div>
+    <div class="dhikr-english" id="dhikrEnglish">SubhanAllah</div>
+
+    <div class="counter-display" id="count">0</div>
+    <div class="mode-info" id="modeText">Mode: Free Count</div>
+
+    <div class="touch-area" id="touchArea">TAP TO COUNT</div>
+
+    <div class="rope-track">
+      <div class="rope-glow"></div>
+    </div>
+
+    <div class="beads-strip" id="beadsContainer"></div>
+
+    <!-- BUTTONS -->
+    <div class="buttons">
+      <button class="reset-btn" id="resetBtn">Reset</button>
+      <button class="mode-btn" id="modeBtn">Mode</button>
+
+      <button id="soundBtn">Sound: OFF 🔇</button>
+      <button id="fullscreenBtn">Fullscreen</button>
+
+      <button id="exportCsvBtn">Export CSV</button>
+      <button id="exportPdfBtn">Export PDF</button>
+
+      <button id="aboutBtn">About Us</button>
+      <button class="call-btn" id="callBtn">Call Now (WhatsApp)</button>
+    </div>
+
+    <div class="footer" id="statusText">Auto saved ✓</div>
+  </div>
+
+  <!-- OPENING IDEA POPUP -->
+  <div class="modal" id="ideaModal">
+    <div class="modal-content">
+      <h2>💡 Idea Introduction</h2>
+
+      <p><b>Idea by:</b> Imran Hossain</p>
+      <p><b>Contact:</b> +8801674168278 (WhatsApp)</p>
+
+      <p><b>Portfolio Page:</b><br>
+        <a href="https://www.about.me/rajputroimran" target="_blank">
+          www.about.me/rajputroimran
+        </a>
+      </p>
+
+      <p><b>Facebook:</b><br>
+        <a href="https://www.facebook.com/rajputroimran" target="_blank">
+          www.facebook.com/rajputroimran
+        </a>
+      </p>
+
+      <div class="checkbox-row">
+        <input type="checkbox" id="dontShowAgain">
+        <label for="dontShowAgain">Don't show again</label>
+      </div>
+
+      <button class="close-btn" id="closeModalBtn">Start Tasbih</button>
+    </div>
+  </div>
+
+  <!-- About Modal -->
+  <div class="modal" id="aboutModal">
+    <div class="modal-content">
+      <h2>ℹ About Us</h2>
+
+      <p>This Digital Tasbih is designed for smooth Dhikr counting with a relaxing Islamic UI.</p>
+      <p><b>Developer:</b> Imran Hossain</p>
+
+      <button class="close-btn" id="closeAboutBtn">Close</button>
+    </div>
+  </div>
+
+  <!-- 3D Tick Sound -->
+  <audio id="tickSound" preload="auto">
+
+    <source src="https://assets.mixkit.co/sfx/preview/mixkit-modern-click-box-check-1120.mp3" type="audio/mpeg">
+  </audio>
+
+  <script>
+    // Dhikr Data
+    const dhikrData = {
+      SubhanAllah: { eng: "SubhanAllah", ar: "سُبْحَانَ ٱللَّٰه" },
+      Alhamdulillah: { eng: "Alhamdulillah", ar: "ٱلْحَمْدُ لِلَّٰهِ" },
+      AllahuAkbar: { eng: "AllahuAkbar", ar: "ٱللَّٰهُ أَكْبَر" }
+    };
+
+    // Load saved values
+    let count = localStorage.getItem("tasbihCount") ? parseInt(localStorage.getItem("tasbihCount")) : 0;
+    let mode = localStorage.getItem("tasbihMode") ? localStorage.getItem("tasbihMode") : "free";
+    let soundEnabled = localStorage.getItem("tasbihSound") === "true";
+    let dhikr = localStorage.getItem("tasbihDhikr") ? localStorage.getItem("tasbihDhikr") : "SubhanAllah";
+
+    // Elements
+    const countDisplay = document.getElementById("count");
+    const touchArea = document.getElementById("touchArea");
+    const resetBtn = document.getElementById("resetBtn");
+    const modeBtn = document.getElementById("modeBtn");
+    const soundBtn = document.getElementById("soundBtn");
+    const fullscreenBtn = document.getElementById("fullscreenBtn");
+    const exportCsvBtn = document.getElementById("exportCsvBtn");
+    const exportPdfBtn = document.getElementById("exportPdfBtn");
+    const aboutBtn = document.getElementById("aboutBtn");
+    const callBtn = document.getElementById("callBtn");
+
+    const statusText = document.getElementById("statusText");
+    const dhikrSelect = document.getElementById("dhikrSelect");
+    const dhikrArabic = document.getElementById("dhikrArabic");
+    const dhikrEnglish = document.getElementById("dhikrEnglish");
+    const beadsContainer = document.getElementById("beadsContainer");
+    const tickSound = document.getElementById("tickSound");
+    const modeText = document.getElementById("modeText");
+
+    const ideaModal = document.getElementById("ideaModal");
+    const closeModalBtn = document.getElementById("closeModalBtn");
+    const dontShowAgain = document.getElementById("dontShowAgain");
+
+    const aboutModal = document.getElementById("aboutModal");
+    const closeAboutBtn = document.getElementById("closeAboutBtn");
+
+    // Generate beads
+    function generateBeads() {
+      beadsContainer.innerHTML = "";
+      let totalBeads = 25;
+
+      for (let i = 0; i < totalBeads; i++) {
+        const bead = document.createElement("div");
+        bead.classList.add("bead");
+        beadsContainer.appendChild(bead);
+      }
+    }
+
+    // Animate beads
+    function animateBeads() {
+      const beads = document.querySelectorAll(".bead");
+      beads.forEach(b => b.classList.remove("active"));
+
+      beads[count % beads.length].classList.add("active");
+
+      beadsContainer.classList.add("shake");
+      setTimeout(() => beadsContainer.classList.remove("shake"), 130);
+    }
+
+    // Save settings
+    function saveAll() {
+      localStorage.setItem("tasbihCount", count);
+      localStorage.setItem("tasbihMode", mode);
+      localStorage.setItem("tasbihSound", soundEnabled);
+      localStorage.setItem("tasbihDhikr", dhikr);
+    }
+
+    function showStatus(msg) {
+      statusText.textContent = msg;
+      setTimeout(() => statusText.textContent = "Auto saved ✓", 1300);
+    }
+
+    function getLimit() {
+      if (mode === "33") return 33;
+      if (mode === "99") return 99;
+      return null;
+    }
+
+    function updateUI() {
+      countDisplay.textContent = count;
+      dhikrSelect.value = dhikr;
+
+      dhikrArabic.textContent = dhikrData[dhikr].ar;
+      dhikrEnglish.textContent = dhikrData[dhikr].eng;
+
+      if (mode === "free") modeText.textContent = "Mode: Free Count";
+      if (mode === "33") modeText.textContent = "Mode: 33 Counter";
+      if (mode === "99") modeText.textContent = "Mode: 99 Counter";
+
+      soundBtn.textContent = soundEnabled ? "Sound: ON 🔊" : "Sound: OFF 🔇";
+
+      animateBeads();
+    }
+
+    function increaseCount() {
+      const limit = getLimit();
+      count++;
+
+      if (limit !== null && count > limit) {
+        count = 1;
+      }
+
+      if (navigator.vibrate) navigator.vibrate(25);
+
+      if (soundEnabled) {
+        tickSound.currentTime = 0;
+        tickSound.play();
+      }
+
+      saveAll();
+      updateUI();
+    }
+
+    // Events
+   touchArea.addEventListener("touchstart", function (e) {
+  e.preventDefault();
+  unlockAudio();
+  increaseCount();
+});
+
+touchArea.addEventListener("click", function () {
+  unlockAudio();
+  increaseCount();
+});
+
+
+    resetBtn.addEventListener("click", function () {
+      count = 0;
+      saveAll();
+      updateUI();
+      showStatus("Reset done ✅");
+    });
+
+    modeBtn.addEventListener("click", function () {
+      if (mode === "free") mode = "33";
+      else if (mode === "33") mode = "99";
+      else mode = "free";
+
+      count = 0;
+      saveAll();
+      updateUI();
+      showStatus("Mode changed ✅");
+    });
+
+    soundBtn.addEventListener("click", function () {
+      soundEnabled = !soundEnabled;
+      saveAll();
+      updateUI();
+      showStatus(soundEnabled ? "Sound enabled 🔊" : "Sound disabled 🔇");
+    });
+
+    fullscreenBtn.addEventListener("click", function () {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen();
+        showStatus("Fullscreen enabled ✅");
+      } else {
+        document.exitFullscreen();
+        showStatus("Fullscreen exited ❌");
+      }
+    });
+
+    dhikrSelect.addEventListener("change", function () {
+      dhikr = dhikrSelect.value;
+      saveAll();
+      updateUI();
+      showStatus("Dhikr selected 🌙");
+    });
+
+    // Export CSV
+    exportCsvBtn.addEventListener("click", function () {
+      const csv = `Dhikr,Count,Mode\n${dhikr},${count},${mode}\n`;
+      const blob = new Blob([csv], { type: "text/csv" });
+      const url = URL.createObjectURL(blob);
+
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "tasbih_data.csv";
+      a.click();
+      URL.revokeObjectURL(url);
+
+      showStatus("CSV exported ✅");
+    });
+
+    // Export PDF (Print method)
+    exportPdfBtn.addEventListener("click", function () {
+      const html = `
+        <h2>Digital Tasbih Report</h2>
+        <p><b>Dhikr:</b> ${dhikr}</p>
+        <p><b>Count:</b> ${count}</p>
+        <p><b>Mode:</b> ${mode}</p>
+        <p><b>Exported:</b> ${new Date().toLocaleString()}</p>
+      `;
+
+      const win = window.open("", "", "width=800,height=600");
+      win.document.write(`<html><body style="font-family:Arial;padding:20px;">${html}</body></html>`);
+      win.document.close();
+      win.print();
+
+      showStatus("PDF ready (Save as PDF) ✅");
+    });
+
+    // About Us modal
+    aboutBtn.addEventListener("click", function () {
+      aboutModal.style.display = "flex";
+    });
+
+    closeAboutBtn.addEventListener("click", function () {
+      aboutModal.style.display = "none";
+    });
+
+    aboutModal.addEventListener("click", function (e) {
+      if (e.target === aboutModal) aboutModal.style.display = "none";
+    });
+
+    // Call now button (WhatsApp)
+    callBtn.addEventListener("click", function () {
+      window.open("https://wa.me/8801674168278", "_blank");
+    });
+
+    // Opening popup close
+    closeModalBtn.addEventListener("click", function () {
+      if (dontShowAgain.checked) {
+        localStorage.setItem("hideIdeaPopup", "true");
+      }
+      ideaModal.style.display = "none";
+    });
+
+    // Show popup only first time
+    window.addEventListener("load", function () {
+      const hidePopup = localStorage.getItem("hideIdeaPopup");
+      if (!hidePopup) {
+        ideaModal.style.display = "flex";
+      }
+    });
+
+    // Init
+    generateBeads();
+    updateUI();
+  </script>
+
+</body>
+</html>
